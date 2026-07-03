@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NLP Module 1 — Field Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #10161A;
+            --surface: #1A2226;
+            --surface-2: #212B30;
+            --paper: #F3EEE2;
+            --paper-dim: #E7E0D0;
+            --text-lo: #A9B4B8;
+            --text-hi: #EFEAE0;
+            --teal: #55D6C2;
+            --teal-dim: #2E5F58;
+            --amber: #F0A860;
+            --coral: #E8694A;
+            --line: rgba(239, 234, 224, 0.12);
+            --font-display: 'Fraunces', serif;
+            --font-body: 'IBM Plex Sans', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--ink);
+            color: var(--text-hi);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--teal);
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* ---------- texture ---------- */
+        .grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.035;
+            mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ---------- header / hero ---------- */
+        header {
+            padding: 64px 8vw 40px;
+            border-bottom: 1px solid var(--line);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--teal);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 22px;
+            height: 1px;
+            background: var(--teal);
+        }
+
+        h1.title {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: clamp(34px, 5.2vw, 64px);
+            line-height: 1.05;
+            max-width: 15ch;
+            color: var(--paper);
+        }
+
+        h1.title em {
+            font-style: italic;
+            font-weight: 500;
+            color: var(--amber);
+        }
+
+        .subhead {
+            margin-top: 20px;
+            max-width: 52ch;
+            color: var(--text-lo);
+            font-size: 16.5px;
+        }
+
+        /* tokenizer demo */
+        .demo {
+            margin-top: 44px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 26px 28px 30px;
+            max-width: 820px;
+        }
+
+        .demo-label {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-lo);
+            margin-bottom: 14px;
+        }
+
+        #demoInput {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--line);
+            color: var(--paper);
+            font-family: var(--font-mono);
+            font-size: 17px;
+            padding: 8px 2px 12px;
+            outline: none;
+        }
+
+        #demoInput:focus {
+            border-bottom-color: var(--teal);
+        }
+
+        .demo-row {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 40px;
+            align-items: center;
+        }
+
+        .chip {
+            font-family: var(--font-mono);
+            font-size: 13.5px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            color: var(--paper);
+            padding: 6px 12px;
+            border-radius: 6px;
+            opacity: 0;
+            transform: translateY(6px);
+            animation: chipIn 0.35s ease forwards;
+            position: relative;
+        }
+
+        .chip .tag {
+            display: block;
+            font-size: 9.5px;
+            color: var(--teal);
+            margin-top: 3px;
+            letter-spacing: 0.05em;
+        }
+
+        @keyframes chipIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .demo-hint {
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--text-lo);
+        }
+
+        .demo-hint kbd {
+            font-family: var(--font-mono);
+            background: var(--surface-2);
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px solid var(--line);
+        }
+
+        /* ---------- tabs ---------- */
+        nav.tabs {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(16, 22, 26, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            gap: 2px;
+            padding: 0 8vw;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        nav.tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            letter-spacing: 0.03em;
+            background: none;
+            border: none;
+            color: var(--text-lo);
+            padding: 18px 16px;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--paper);
+        }
+
+        .tab-btn.active {
+            color: var(--teal);
+            border-bottom-color: var(--teal);
+        }
+
+        main {
+            padding: 54px 8vw 100px;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeUp 0.4s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-head {
+            margin-bottom: 36px;
+            max-width: 70ch;
+        }
+
+        .section-head .num {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--amber);
+            letter-spacing: 0.1em;
+        }
+
+        .section-head h2 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: clamp(26px, 3.4vw, 38px);
+            color: var(--paper);
+            margin-top: 8px;
+        }
+
+        .section-head p {
+            color: var(--text-lo);
+            margin-top: 12px;
+            font-size: 15.5px;
+        }
+
+        /* ---------- generic cards ---------- */
+        .grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @media(max-width:820px) {
+
+            .grid.cols-2,
+            .grid.cols-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 19px;
+            color: var(--paper);
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: var(--text-lo);
+            font-size: 14.5px;
+        }
+
+        .card .icon {
+            font-size: 22px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* scenario boxes */
+        .scenario {
+            border-left: 2px solid var(--teal);
+            background: var(--surface-2);
+            padding: 16px 18px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 14px;
+        }
+
+        .scenario .lbl {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--teal);
+            margin-bottom: 6px;
+        }
+
+        .scenario p {
+            color: var(--text-hi);
+            font-size: 14px;
+        }
+
+        .example-strip {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .example {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            font-size: 14px;
+            color: var(--text-lo);
+        }
+
+        .example .bullet {
+            color: var(--amber);
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+        }
+
+        .example b {
+            color: var(--paper);
+            font-weight: 600;
+        }
+
+        /* ---------- pipeline ---------- */
+        .pipeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 34px 0 10px;
+        }
+
+        .pipe-step {
+            flex: 1;
+            min-width: 130px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px 14px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            position: relative;
+        }
+
+        .pipe-step:hover {
+            border-color: var(--teal);
+        }
+
+        .pipe-step.active {
+            background: var(--teal-dim);
+            border-color: var(--teal);
+        }
+
+        .pipe-step .n {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--amber);
+        }
+
+        .pipe-step .t {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 15.5px;
+            color: var(--paper);
+            margin-top: 4px;
+        }
+
+        .pipe-arrow {
+            align-self: center;
+            color: var(--text-lo);
+            font-family: var(--font-mono);
+        }
+
+        .pipe-detail {
+            margin-top: 22px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 28px;
+        }
+
+        .pipe-detail h4 {
+            font-family: var(--font-display);
+            font-size: 22px;
+            color: var(--teal);
+            margin-bottom: 10px;
+        }
+
+        .pipe-detail .transform {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            background: var(--surface-2);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin: 16px 0;
+            color: var(--text-hi);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pipe-detail .transform .arrow {
+            color: var(--amber);
+        }
+
+        /* ---------- flashcards ---------- */
+        .flash-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--text-lo);
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: var(--teal);
+            color: var(--ink);
+            border-color: var(--teal);
+        }
+
+        .flash-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        @media(max-width:900px) {
+            .flash-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:600px) {
+            .flash-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .flashcard {
+            perspective: 1200px;
+            height: 190px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.55s cubic-bezier(.4, .2, .2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .face.front {
+            background: var(--surface);
+            border: 1px solid var(--line);
+        }
+
+        .face.front .cat {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--amber);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+
+        .face.front h3 {
+            font-family: var(--font-display);
+            font-size: 21px;
+            color: var(--paper);
+        }
+
+        .face.front .flip-hint {
+            margin-top: auto;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--text-lo);
+        }
+
+        .face.back {
+            background: var(--paper);
+            color: var(--ink);
+            transform: rotateY(180deg);
+        }
+
+        .face.back p {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .face.back .eg {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            margin-top: 10px;
+            color: var(--teal-dim);
+            font-weight: 600;
+        }
+
+        /* ---------- concept map ---------- */
+        .mapwrap {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 10px;
+        }
+
+        .map-node {
+            cursor: pointer;
+        }
+
+        .map-node circle {
+            transition: r 0.2s, fill 0.2s;
+        }
+
+        .map-node:hover circle {
+            fill: var(--teal);
+        }
+
+        .map-node text {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            fill: var(--text-hi);
+            pointer-events: none;
+        }
+
+        .map-info {
+            margin-top: 16px;
+            font-size: 13.5px;
+            color: var(--text-lo);
+            min-height: 24px;
+        }
+
+        .map-info b {
+            color: var(--teal);
+        }
+
+        /* ---------- quiz ---------- */
+        .quiz-item {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 22px 24px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-q {
+            font-size: 15.5px;
+            color: var(--paper);
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+
+        .quiz-opts {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quiz-opt {
+            text-align: left;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            color: var(--text-hi);
+            padding: 11px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: var(--font-body);
+        }
+
+        .quiz-opt:hover {
+            border-color: var(--teal);
+        }
+
+        .quiz-opt.correct {
+            background: var(--teal-dim);
+            border-color: var(--teal);
+        }
+
+        .quiz-opt.wrong {
+            background: rgba(232, 105, 74, 0.18);
+            border-color: var(--coral);
+        }
+
+        .quiz-explain {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-lo);
+            display: none;
+            padding-top: 10px;
+            border-top: 1px solid var(--line);
+        }
+
+        .quiz-explain.show {
+            display: block;
+        }
+
+        .quiz-score {
+            position: sticky;
+            bottom: 20px;
+            margin-top: 24px;
+            background: var(--surface);
+            border: 1px solid var(--teal);
+            border-radius: 10px;
+            padding: 16px 20px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--paper);
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 8vw 60px;
+            color: var(--text-lo);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            border-top: 1px solid var(--line);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grain"></div>
+
+    <header>
+        <div class="eyebrow">Module 1 · Field Notes</div>
+        <h1 class="title">Teaching machines to read <em>between the lines</em></h1>
+        <p class="subhead">An interactive walkthrough of Natural Language Processing — how raw human text becomes
+            something a machine can act on, step by step.</p>
+
+        <div class="demo">
+            <div class="demo-label">Try it — type a sentence and watch it get tokenized</div>
+            <input id="demoInput" type="text" value="Claude reads your notes quickly." maxlength="70">
+            <div class="demo-row" id="demoRow"></div>
+            <div class="demo-hint">This is the very first step of the NLP pipeline: <kbd>tokenization</kbd>. Everything
+                else builds on it.</div>
+        </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+        <button class="tab-btn active" data-tab="overview">01 · Overview</button>
+        <button class="tab-btn" data-tab="challenges">02 · Why It's Hard</button>
+        <button class="tab-btn" data-tab="pipeline">03 · The Pipeline</button>
+        <button class="tab-btn" data-tab="approaches">04 · Approaches</button>
+        <button class="tab-btn" data-tab="representation">05 · Representing Text</button>
+        <button class="tab-btn" data-tab="applications">06 · Applications</button>
+        <button class="tab-btn" data-tab="map">Concept Map</button>
+        <button class="tab-btn" data-tab="flashcards">Flashcards</button>
+        <button class="tab-btn" data-tab="quiz">Self-Check</button>
+    </nav>
+
+    <main>
+
+        <!-- ================= 01 OVERVIEW ================= -->
+        <section class="panel active" id="overview">
+            <div class="section-head">
+                <div class="num">01</div>
+                <h2>What is NLP, really?</h2>
+                <p>Natural Language Processing is the field that lets computers work with human language — reading it,
+                    understanding it, and sometimes writing it back. Computers are naturally good with numbers and rigid
+                    rules; language is messy, ambiguous, and full of context. NLP is the bridge between the two.</p>
+            </div>
+
+            <div class="grid cols-3">
+                <div class="card">
+                    <span class="icon">📖</span>
+                    <h3>Understanding</h3>
+                    <p>Turning text or speech into something a machine can reason about — meaning, intent, entities,
+                        sentiment.</p>
+                </div>
+                <div class="card">
+                    <span class="icon">🧩</span>
+                    <h3>Structure</h3>
+                    <p>Language looks free-form but follows grammar, patterns, and statistical regularities NLP can
+                        exploit.</p>
+                </div>
+                <div class="card">
+                    <span class="icon">💬</span>
+                    <h3>Generation</h3>
+                    <p>Beyond understanding, NLP also covers producing language — replies, summaries, translations.</p>
+                </div>
+            </div>
+
+            <div class="scenario">
+                <div class="lbl">Everyday scenario</div>
+                <p>You type "cheap flights to goa" into Google. NLP is what lets the search engine realize you mean
+                    budget airfare to a destination, not a literal word match — and it's the same discipline behind
+                    autocomplete, spell-check, and the way your email client detects an event and offers to add it to
+                    your calendar.</p>
+            </div>
+
+            <div class="example-strip">
+                <div class="example"><span class="bullet">→</span><span><b>Example 1:</b> Voice assistants (Siri, Alexa)
+                        converting your spoken request into a structured action like "set a timer for 10
+                        minutes."</span></div>
+                <div class="example"><span class="bullet">→</span><span><b>Example 2:</b> Gmail's "Smart Reply"
+                        suggesting short responses by understanding the gist of an email.</span></div>
+                <div class="example"><span class="bullet">→</span><span><b>Example 3:</b> Grammarly flagging a sentence
+                        as unclear or grammatically incorrect as you type.</span></div>
+            </div>
+        </section>
+
+        <!-- ================= 02 CHALLENGES ================= -->
+        <section class="panel" id="challenges">
+            <div class="section-head">
+                <div class="num">02</div>
+                <h2>Why language is hard for machines</h2>
+                <p>Humans resolve ambiguity instantly using context and world knowledge. Machines don't have that
+                    instinct by default — it has to be built in. Here are the main obstacles.</p>
+            </div>
+
+            <div class="grid cols-2">
+                <div class="card">
+                    <h3>Lexical ambiguity</h3>
+                    <p>One word, multiple meanings. The correct one depends entirely on context.</p>
+                    <div class="scenario">
+                        <div class="lbl">Scenario</div>
+                        <p>"I deposited cash at the <b>bank</b>" vs. "We had a picnic by the <b>bank</b> of the river."
+                            Same word, two completely different meanings.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Syntactic ambiguity</h3>
+                    <p>The same sentence can be structured — and therefore understood — in more than one way.</p>
+                    <div class="scenario">
+                        <div class="lbl">Scenario</div>
+                        <p>"I saw the man with a telescope." Did I use the telescope to see him, or did he have the
+                            telescope? Grammar alone can't decide.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Context &amp; sarcasm</h3>
+                    <p>Tone changes meaning entirely, but tone isn't written down explicitly.</p>
+                    <div class="scenario">
+                        <div class="lbl">Scenario</div>
+                        <p>"Oh great, my flight got delayed again." A sentiment model that only spots the word "great"
+                            might tag this as positive — it's actually frustration.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Language variety</h3>
+                    <p>Slang, spelling mistakes, code-mixing, dialects, and abbreviations multiply the ways one idea can
+                        be written.</p>
+                    <div class="scenario">
+                        <div class="lbl">Scenario</div>
+                        <p>"gr8 movie, wud watch again fr fr" — a customer review a model still needs to correctly read
+                            as a strong positive review.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 03 PIPELINE ================= -->
+        <section class="panel" id="pipeline">
+            <div class="section-head">
+                <div class="num">03</div>
+                <h2>The NLP pipeline</h2>
+                <p>Before any real "understanding" happens, raw text is passed through a series of preprocessing stages.
+                    Click each stage to see it transform an example sentence.</p>
+            </div>
+
+            <div class="pipeline" id="pipelineSteps"></div>
+            <div class="pipe-detail" id="pipeDetail"></div>
+        </section>
+
+        <!-- ================= 04 APPROACHES ================= -->
+        <section class="panel" id="approaches">
+            <div class="section-head">
+                <div class="num">04</div>
+                <h2>Three ways to build an NLP system</h2>
+                <p>Over the decades, NLP has been approached in three broad ways — each generation built on the
+                    limitations of the last.</p>
+            </div>
+
+            <div class="grid cols-3">
+                <div class="card">
+                    <div class="icon">📏</div>
+                    <h3>Rule-based</h3>
+                    <p>Hand-written grammar rules and pattern matching (regex, if-else logic). Predictable, but brittle
+                        — every exception must be coded manually.</p>
+                    <div class="scenario">
+                        <div class="lbl">Example</div>
+                        <p>A spam filter that blocks any email containing the exact phrase "you have won."</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="icon">📊</div>
+                    <h3>Statistical / ML</h3>
+                    <p>Algorithms like Naive Bayes or Hidden Markov Models learn patterns from labeled data instead of
+                        fixed rules.</p>
+                    <div class="scenario">
+                        <div class="lbl">Example</div>
+                        <p>A spam classifier trained on thousands of emails, learning that certain word combinations
+                            statistically predict spam.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="icon">🧠</div>
+                    <h3>Deep learning</h3>
+                    <p>Neural networks (RNNs, LSTMs, and now Transformers like BERT and GPT) learn language patterns
+                        directly from huge amounts of raw text.</p>
+                    <div class="scenario">
+                        <div class="lbl">Example</div>
+                        <p>ChatGPT-style models predicting the next word in a sentence with a nuanced sense of context
+                            and meaning.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 05 REPRESENTATION ================= -->
+        <section class="panel" id="representation">
+            <div class="section-head">
+                <div class="num">05</div>
+                <h2>Turning words into numbers</h2>
+                <p>Machine learning models only understand numbers, so before any of this can be learned from, text has
+                    to be converted into a numeric form. There are three common ways to do it, each an improvement on
+                    the last.</p>
+            </div>
+
+            <div class="grid cols-3">
+                <div class="card">
+                    <h3>Bag of Words</h3>
+                    <p>Counts how often each word appears in a document, ignoring grammar and word order entirely.</p>
+                    <div class="scenario">
+                        <div class="lbl">Example</div>
+                        <p>"good movie, good acting" → {good: 2, movie: 1, acting: 1}</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>TF-IDF</h3>
+                    <p>Weighs a word by how often it appears in a document vs. how common it is across all documents —
+                        rare, distinctive words score higher.</p>
+                    <div class="scenario">
+                        <div class="lbl">Example</div>
+                        <p>In a set of movie reviews, "the" scores low (used everywhere); "cinematography" scores high
+                            (rare, meaningful).</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Word embeddings</h3>
+                    <p>Represents each word as a dense vector of numbers, positioned so that similar-meaning words end
+                        up close together in space.</p>
+                    <div class="scenario">
+                        <div class="lbl">Example</div>
+                        <p>"king" − "man" + "woman" ≈ "queen" — embeddings capture relationships, not just word
+                            identity.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 06 APPLICATIONS ================= -->
+        <section class="panel" id="applications">
+            <div class="section-head">
+                <div class="num">06</div>
+                <h2>Where NLP shows up in daily life</h2>
+                <p>NLP rarely announces itself — it's usually working quietly in the background of products you already
+                    use.</p>
+            </div>
+
+            <div class="grid cols-3">
+                <div class="card">
+                    <h3>Machine translation</h3>
+                    <p>Google Translate converting a Spanish restaurant menu into English in real time through your
+                        camera.</p>
+                </div>
+                <div class="card">
+                    <h3>Sentiment analysis</h3>
+                    <p>An e-commerce site automatically flagging that a batch of product reviews is trending negative
+                        this week.</p>
+                </div>
+                <div class="card">
+                    <h3>Chatbots &amp; assistants</h3>
+                    <p>A bank's support chatbot understanding "I lost my card" and routing you straight to
+                        card-blocking, without a human agent.</p>
+                </div>
+                <div class="card">
+                    <h3>Spam &amp; fraud detection</h3>
+                    <p>Your inbox silently filtering a phishing email before you ever see it.</p>
+                </div>
+                <div class="card">
+                    <h3>Text summarization</h3>
+                    <p>News apps generating a 3-line summary of a long article for a push notification.</p>
+                </div>
+                <div class="card">
+                    <h3>Speech recognition</h3>
+                    <p>Live captions appearing under a video call in real time as people speak.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= CONCEPT MAP ================= -->
+        <section class="panel" id="map">
+            <div class="section-head">
+                <div class="num">Map</div>
+                <h2>How it all connects</h2>
+                <p>Click a node to see how it relates to the rest of the field.</p>
+            </div>
+            <div class="mapwrap">
+                <svg id="conceptSvg" viewBox="0 0 900 480" width="100%" style="max-height:480px"></svg>
+                <div class="map-info" id="mapInfo">Click any node above to learn what it connects to.</div>
+            </div>
+        </section>
+
+        <!-- ================= FLASHCARDS ================= -->
+        <section class="panel" id="flashcards">
+            <div class="section-head">
+                <div class="num">Cards</div>
+                <h2>Key terms, quizzed</h2>
+                <p>Click a card to flip it. Filter by topic if you just want to drill one area.</p>
+            </div>
+            <div class="flash-controls" id="flashFilters"></div>
+            <div class="flash-grid" id="flashGrid"></div>
+        </section>
+
+        <!-- ================= QUIZ ================= -->
+        <section class="panel" id="quiz">
+            <div class="section-head">
+                <div class="num">Check</div>
+                <h2>Test yourself</h2>
+                <p>Answer honestly — the goal is to find the gaps, not the score.</p>
+            </div>
+            <div id="quizList"></div>
+            <div class="quiz-score" id="quizScore">Score: 0 / 0</div>
+        </section>
+
+    </main>
+
+    <footer>Module 1 — Introduction to NLP · </footer>
+
+    <script>
+        /* ================= TABS ================= */
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.panel');
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                window.scrollTo({ top: document.getElementById('tabs').offsetTop - 4, behavior: 'smooth' });
+            });
+        });
+
+        /* ================= TOKENIZER DEMO ================= */
+        const stop = new Set(['a', 'an', 'the', 'is', 'are', 'and', 'to', 'of', 'in', 'on', 'it', 'this', 'that']);
+        function guessTag(word) {
+            const w = word.toLowerCase();
+            if (/[.!?]/.test(word)) return 'PUNCT';
+            if (stop.has(w)) return 'STOP';
+            if (/ly$/.test(w)) return 'ADV';
+            if (/(ing|ed|s)$/.test(w) && w.length > 4) return 'VERB';
+            if (/^[A-Z]/.test(word)) return 'PROPN';
+            return 'NOUN';
+        }
+        function runDemo() {
+            const val = document.getElementById('demoInput').value;
+            const row = document.getElementById('demoRow');
+            row.innerHTML = '';
+            const tokens = val.match(/[\w']+|[.,!?;]/g) || [];
+            tokens.forEach((tok, i) => {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.style.animationDelay = (i * 0.05) + 's';
+                chip.innerHTML = tok + '<span class="tag">' + guessTag(tok) + '</span>';
+                row.appendChild(chip);
+            });
+        }
+        document.getElementById('demoInput').addEventListener('input', runDemo);
+        runDemo();
+
+        /* ================= PIPELINE ================= */
+        const pipelineData = [
+            {
+                name: 'Tokenization', n: '01',
+                body: 'Splitting raw text into individual units — words, punctuation, or sentences — so the machine has discrete pieces to work with instead of one long string.',
+                before: '"I can\'t believe it\'s working!"',
+                after: '[ I | ca | n\'t | believe | it | \'s | working | ! ]'
+            },
+            {
+                name: 'Stop-word removal', n: '02',
+                body: 'Filtering out very common words (the, is, a, and) that carry little unique meaning, so later steps focus on content-bearing words.',
+                before: '[ this | is | the | best | phone | i | have | used ]',
+                after: '[ best | phone | used ]'
+            },
+            {
+                name: 'Stemming', n: '03',
+                body: 'Chopping words down to a rough root form using simple rules — fast, but the result isn\'t always a real word.',
+                before: 'studies, studying, studied',
+                after: 'studi, study, studi'
+            },
+            {
+                name: 'Lemmatization', n: '04',
+                body: 'Like stemming, but smarter — it uses grammar and a dictionary to reduce a word to its actual base (dictionary) form.',
+                before: 'better, studies, ran',
+                after: 'good, study, run'
+            },
+            {
+                name: 'POS tagging', n: '05',
+                body: 'Labeling each word with its grammatical role — noun, verb, adjective — which is essential for understanding sentence structure.',
+                before: 'Claude reads notes quickly',
+                after: 'Claude/PROPN reads/VERB notes/NOUN quickly/ADV'
+            },
+            {
+                name: 'Named Entity Recognition', n: '06',
+                body: 'Detecting real-world entities in text — people, organizations, locations, dates — and labeling what type they are.',
+                before: 'Apple was founded in Cupertino in 1976.',
+                after: '[Apple:ORG] founded in [Cupertino:LOC] in [1976:DATE]'
+            },
+            {
+                name: 'Parsing', n: '07',
+                body: 'Building a grammatical tree of the sentence, showing how words group into phrases and how those phrases relate to each other.',
+                before: 'The cat sat on the mat',
+                after: '(S (NP The cat) (VP sat (PP on (NP the mat))))'
+            }
+        ];
+        const pipeWrap = document.getElementById('pipelineSteps');
+        pipelineData.forEach((step, i) => {
+            const el = document.createElement('div');
+            el.className = 'pipe-step' + (i === 0 ? ' active' : '');
+            el.innerHTML = '<div class="n">' + step.n + '</div><div class="t">' + step.name + '</div>';
+            el.addEventListener('click', () => selectStep(i));
+            pipeWrap.appendChild(el);
+            if (i < pipelineData.length - 1) {
+                const arrow = document.createElement('div');
+                arrow.className = 'pipe-arrow';
+                arrow.textContent = '→';
+                pipeWrap.appendChild(arrow);
+            }
+        });
+        function selectStep(i) {
+            document.querySelectorAll('.pipe-step').forEach((el, idx) => el.classList.toggle('active', idx === i));
+            const step = pipelineData[i];
+            document.getElementById('pipeDetail').innerHTML =
+                '<h4>' + step.name + '</h4><p style="color:var(--text-lo);font-size:14.5px;">' + step.body + '</p>' +
+                '<div class="transform"><span>' + step.before + '</span><span class="arrow">→</span><span>' + step.after + '</span></div>';
+        }
+        selectStep(0);
+
+        /* ================= CONCEPT MAP ================= */
+        const nodes = [
+            { id: 'nlp', x: 450, y: 60, label: 'NLP', info: 'The umbrella field: the intersection of linguistics, computer science, and AI focused on human language.' },
+            { id: 'pipeline', x: 200, y: 180, label: 'Preprocessing', info: 'Preprocessing (tokenize → clean → tag) is the first thing any NLP system does to raw text, feeding everything downstream.' },
+            { id: 'representation', x: 700, y: 180, label: 'Representation', info: 'Once text is cleaned, it must be converted to numbers (BoW, TF-IDF, embeddings) before any model can learn from it.' },
+            { id: 'approaches', x: 450, y: 280, label: 'Approaches', info: 'Rule-based, statistical, and deep learning methods are different engines that can sit on top of any representation.' },
+            { id: 'apps', x: 450, y: 400, label: 'Applications', info: 'Translation, chatbots, sentiment analysis, and search are the visible products built from all the layers above.' },
+            { id: 'challenges', x: 130, y: 340, label: 'Ambiguity', info: 'Ambiguity and context-dependence are why every layer above needs to be robust — language rarely has one clean answer.' },
+            { id: 'embeddings', x: 770, y: 320, label: 'Embeddings', info: 'Modern deep learning approaches lean heavily on embeddings to capture word meaning, not just word identity.' }
+        ];
+        const edges = [['nlp', 'pipeline'], ['nlp', 'representation'], ['pipeline', 'approaches'], ['representation', 'approaches'], ['approaches', 'apps'], ['pipeline', 'challenges'], ['representation', 'embeddings'], ['embeddings', 'approaches']];
+        const svg = document.getElementById('conceptSvg');
+        const svgNS = 'http://www.w3.org/2000/svg';
+        edges.forEach(([a, b]) => {
+            const n1 = nodes.find(n => n.id === a), n2 = nodes.find(n => n.id === b);
+            const line = document.createElementNS(svgNS, 'line');
+            line.setAttribute('x1', n1.x); line.setAttribute('y1', n1.y);
+            line.setAttribute('x2', n2.x); line.setAttribute('y2', n2.y);
+            line.setAttribute('stroke', 'rgba(239,234,224,0.18)');
+            line.setAttribute('stroke-width', '1.5');
+            svg.appendChild(line);
+        });
+        nodes.forEach(n => {
+            const g = document.createElementNS(svgNS, 'g');
+            g.setAttribute('class', 'map-node');
+            g.setAttribute('transform', `translate(${n.x},${n.y})`);
+            const isCore = n.id === 'nlp';
+            const circle = document.createElementNS(svgNS, 'circle');
+            circle.setAttribute('r', isCore ? 42 : 34);
+            circle.setAttribute('fill', isCore ? '#55D6C2' : '#212B30');
+            circle.setAttribute('stroke', '#55D6C2');
+            circle.setAttribute('stroke-width', isCore ? 0 : 1.5);
+            const text = document.createElementNS(svgNS, 'text');
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('dy', '4');
+            text.textContent = n.label;
+            if (isCore) text.setAttribute('fill', '#10161A');
+            g.appendChild(circle); g.appendChild(text);
+            g.addEventListener('click', () => {
+                document.getElementById('mapInfo').innerHTML = '<b>' + n.label + ':</b> ' + n.info;
+            });
+            svg.appendChild(g);
+        });
+
+        /* ================= FLASHCARDS ================= */
+        const flashData = [
+            { cat: 'core', term: 'NLP', def: 'The field of AI concerned with enabling computers to understand, interpret, and generate human language.', eg: 'Ex: powers autocomplete, translation, chatbots.' },
+            { cat: 'pipeline', term: 'Tokenization', def: 'Splitting text into smaller units — usually words or sentences — for further processing.', eg: 'Ex: "I\'m late" → [I, \'m, late]' },
+            { cat: 'pipeline', term: 'Stop words', def: 'Very common words (the, is, at) that are often removed before analysis since they add little meaning.', eg: 'Ex: removed from "the cat is on the mat" → "cat mat"' },
+            { cat: 'pipeline', term: 'Stemming', def: 'Crudely chopping a word down to its root using fixed rules — fast, but can produce non-words.', eg: 'Ex: "studies" → "studi"' },
+            { cat: 'pipeline', term: 'Lemmatization', def: 'Reducing a word to its proper dictionary base form using grammar and vocabulary knowledge.', eg: 'Ex: "better" → "good"' },
+            { cat: 'pipeline', term: 'POS Tagging', def: 'Assigning a grammatical category (noun, verb, adjective...) to each word in a sentence.', eg: 'Ex: "run" tagged VERB in "I run" but NOUN in "a long run"' },
+            { cat: 'pipeline', term: 'NER', def: 'Named Entity Recognition — identifying real-world entities like people, places, and organizations in text.', eg: 'Ex: "Elon Musk" → PERSON, "Tesla" → ORG' },
+            { cat: 'pipeline', term: 'Parsing', def: 'Analyzing the grammatical structure of a sentence to see how words group into phrases.', eg: 'Ex: building a tree showing subject, verb, object.' },
+            { cat: 'core', term: 'Corpus', def: 'A large, structured collection of text used to train or test an NLP model.', eg: 'Ex: Wikipedia dump used to train a language model.' },
+            { cat: 'representation', term: 'Bag of Words', def: 'A representation that counts word frequency in a document while ignoring grammar and order.', eg: 'Ex: "good food, good service" → {good:2, food:1, service:1}' },
+            { cat: 'representation', term: 'TF-IDF', def: 'A weighting scheme that boosts words that are frequent in one document but rare across all documents.', eg: 'Ex: "cinematography" scores higher than "the" in a movie review.' },
+            { cat: 'representation', term: 'Word Embeddings', def: 'Dense numeric vectors that place similar-meaning words close together in vector space.', eg: 'Ex: "happy" and "joyful" end up near each other.' },
+            { cat: 'challenges', term: 'Ambiguity', def: 'When a word or sentence can be reasonably interpreted in more than one way.', eg: 'Ex: "bank" = riverbank or financial bank.' },
+            { cat: 'approaches', term: 'Rule-based NLP', def: 'Systems built from hand-written grammar rules and pattern matching rather than learned from data.', eg: 'Ex: regex that flags any email containing "act now!!!"' },
+            { cat: 'approaches', term: 'Transformer', def: 'A deep learning architecture that weighs the relevance of every word to every other word in a sentence, powering models like BERT and GPT.', eg: 'Ex: the architecture behind ChatGPT and Google Translate today.' }
+        ];
+        const cats = ['all', ...new Set(flashData.map(f => f.cat))];
+        const filterWrap = document.getElementById('flashFilters');
+        cats.forEach(c => {
+            const b = document.createElement('button');
+            b.className = 'filter-btn' + (c === 'all' ? ' active' : '');
+            b.textContent = c === 'all' ? 'All terms' : c[0].toUpperCase() + c.slice(1);
+            b.dataset.cat = c;
+            b.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                renderFlash(c);
+            });
+            filterWrap.appendChild(b);
+        });
+        function renderFlash(filter) {
+            const grid = document.getElementById('flashGrid');
+            grid.innerHTML = '';
+            flashData.filter(f => filter === 'all' || f.cat === filter).forEach(f => {
+                const card = document.createElement('div');
+                card.className = 'flashcard';
+                card.innerHTML = `
+      <div class="flashcard-inner">
+        <div class="face front">
+          <div class="cat">${f.cat}</div>
+          <h3>${f.term}</h3>
+          <div class="flip-hint">tap to reveal ↻</div>
+        </div>
+        <div class="face back">
+          <p>${f.def}</p>
+          <div class="eg">${f.eg}</div>
+        </div>
+      </div>`;
+                card.addEventListener('click', () => card.classList.toggle('flipped'));
+                grid.appendChild(card);
+            });
+        }
+        renderFlash('all');
+
+        /* ================= QUIZ ================= */
+        const quizData = [
+            { q: 'What does "tokenization" do?', opts: ['Removes stop words', 'Splits text into smaller units like words', 'Translates text to another language', 'Detects sentiment'], correct: 1, ex: 'Tokenization is the very first pipeline step: breaking raw text into discrete pieces to work with.' },
+            { q: 'Which pair correctly matches stemming vs. lemmatization?', opts: ['Stemming uses grammar, lemmatization is rule-based', 'Both always produce the same output', 'Stemming is a crude rule-based cut; lemmatization uses grammar/dictionary for a real base word', 'Lemmatization is only for punctuation'], correct: 2, ex: 'Stemming: "studies"→"studi" (fast, crude). Lemmatization: "studies"→"study" (accurate, dictionary-based).' },
+            { q: '"I saw the man with a telescope" is a classic example of:', opts: ['Lexical ambiguity', 'Syntactic ambiguity', 'Named entity error', 'Stop word removal'], correct: 1, ex: 'The sentence structure itself allows two valid grammatical readings — that\'s syntactic (structural) ambiguity.' },
+            { q: 'Which text representation completely ignores word order?', opts: ['Word Embeddings', 'Parsing tree', 'Bag of Words', 'POS tagging'], correct: 2, ex: 'Bag of Words only counts word frequency — "dog bites man" and "man bites dog" look identical to it.' },
+            { q: 'TF-IDF gives a high score to a word that is:', opts: ['Common in every document', 'Frequent in one document but rare across the whole collection', 'Always a stop word', 'Always a named entity'], correct: 1, ex: 'TF-IDF rewards words that are distinctive to a specific document, not generic across all of them.' },
+            { q: 'Named Entity Recognition would tag "Paris" in "I visited Paris" as:', opts: ['VERB', 'ORG', 'LOCATION', 'ADJECTIVE'], correct: 2, ex: 'NER identifies real-world entities and classifies their type — here, a location.' },
+            { q: 'Which is a deep-learning based NLP approach?', opts: ['Regex pattern matching', 'Hand-written grammar rules', 'Transformer models like BERT/GPT', 'Manual dictionary lookup'], correct: 2, ex: 'Transformers learn language patterns directly from data rather than following fixed hand-written rules.' },
+            { q: 'Why are word embeddings considered better than Bag of Words for meaning?', opts: ['They are faster to compute', 'They capture semantic similarity between words, not just counts', 'They remove all punctuation', 'They only work for English'], correct: 1, ex: 'Embeddings place similar-meaning words near each other in vector space — BoW has no sense of meaning at all.' }
+        ];
+        let score = 0, answered = 0;
+        const quizList = document.getElementById('quizList');
+        quizData.forEach((item, qi) => {
+            const div = document.createElement('div');
+            div.className = 'quiz-item';
+            div.innerHTML = `<div class="quiz-q">${qi + 1}. ${item.q}</div>
+    <div class="quiz-opts">${item.opts.map((o, oi) => `<button class="quiz-opt" data-oi="${oi}">${o}</button>`).join('')}</div>
+    <div class="quiz-explain">${item.ex}</div>`;
+            const buttons = div.querySelectorAll('.quiz-opt');
+            const explain = div.querySelector('.quiz-explain');
+            let done = false;
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (done) return;
+                    done = true;
+                    answered++;
+                    const oi = parseInt(btn.dataset.oi);
+                    if (oi === item.correct) { score++; btn.classList.add('correct'); }
+                    else {
+                        btn.classList.add('wrong');
+                        buttons[item.correct].classList.add('correct');
+                    }
+                    explain.classList.add('show');
+                    updateScore();
+                });
+            });
+            quizList.appendChild(div);
+        });
+        function updateScore() {
+            document.getElementById('quizScore').textContent = `Score: ${score} / ${answered} answered (${quizData.length} total)`;
+        }
+        updateScore();
+    </script>
+</body>
+
+</html>
