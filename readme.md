@@ -1,14 +1,6 @@
-
 # 🧠 NLP Module 1 – Interactive Field Notes
 
 An interactive educational website that introduces the fundamentals of **Natural Language Processing (NLP)** through visual explanations, real-world examples, and hands-on learning activities.
-
-
-## 🌐 Live Demo
-
-👉 **View the project here:**
-[https://your-username.github.io/your-repository-name/](https://your-username.github.io/your-repository-name/)
-
 
 ## 📖 Overview
 
